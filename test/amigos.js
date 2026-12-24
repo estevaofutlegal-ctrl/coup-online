@@ -18,7 +18,7 @@ for (const name of ['Bia', 'Caio', 'Duda', 'Edu', 'Fabi'].slice(0, +n)) {
       : { action: pick(me.coins >= 3 ? ['taxar', 'assassinar', 'extorquir'] : ['renda', 'ajuda', 'taxar', 'extorquir']), target: pick(foes).id };
     if (g.phase === 'lose') mv = { card: pick(live) };
     if (g.phase === 'exchange') mv = { keep: live.map((_, i) => i) };
-    setTimeout(() => ws.readyState === 1 && ws.send(JSON.stringify({ t: 'move', seq: g.seq, ...mv })), 1200);
+    setTimeout(() => ws.readyState === 1 && ws.send(JSON.stringify({ t: 'move', seq: g.seq, ...mv })), Number(process.env.PRESSA || 1200));
   });
 }
 setTimeout(() => process.exit(0), 30 * 60000);

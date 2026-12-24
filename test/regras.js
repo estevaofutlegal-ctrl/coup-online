@@ -45,6 +45,7 @@ for (let n = 0; n < 5000; n++) {
     else if (r < .3) ok = g.move(id, { seq, type: 'challenge' });
     else if (r < .6 && g.phase === 'block') ok = g.move(id, { seq, type: 'block', role: pick(ACTIONS[g.pend.action].blockers) });
     if (!ok && (g.phase !== 'action' || r < .1)) assert(g.auto(id));
+    assert(g.events.every(e => e.type !== 'exchange' || Object.keys(e).length === 3)); assert(g.events.length <= 14);
     const opt = g.phase === 'exchange' ? 2 : 0;
     assert.equal(g.deck.length + g.players.length * 2 + opt, 15); assert(g.players.every(p => p.coins >= 0 && p.coins <= 12));
     if (g.phase !== 'over') for (const p of g.view('p0').players) if (p.id !== 'p0') assert(p.cards.every(c => c.dead || c.role === null));
