@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16252a"><title>Coup online</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d9a441' d='M4 24 2 9l8 6 6-10 6 10 8-6-2 15z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#16252a;--panel:#20343a;--line:#38525a;--ink:#f3ead7;--soft:#a9bdbd;--gold:#e0ad4c;--red:#d9604c;--paper:#f0e4ca}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;margin:0}
+#app{max-width:860px;margin:auto;padding:12px 14px calc(20px + env(safe-area-inset-bottom));min-height:100dvh}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:46px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--gold)}button:disabled{opacity:.38;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{background:var(--gold);color:#221803;border-color:var(--gold)}.danger{background:var(--red);border-color:var(--red);color:#1d0703}
+input{font:inherit;width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#101c20;color:var(--ink)}
+.home{max-width:380px;margin:8vh auto 0;display:grid;gap:14px}.home h1{font-size:72px;line-height:1;color:var(--gold)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>.grow{flex:1;min-width:0}.soft{color:var(--soft)}
+header{display:flex;gap:8px;align-items:center;margin-bottom:12px}header h1{font-size:26px;color:var(--gold);margin-right:auto}
+header button{padding:6px 12px;min-height:40px;font-size:14px}
+.foes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.foe{background:var(--panel);border:2px solid transparent;border-radius:10px;padding:10px}.foe.turn{border-color:var(--gold)}.foe.out{opacity:.5}
+.foe b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.coin{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-variant-numeric:tabular-nums}
+.coin::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 3px #a87420}
+.minis{display:flex;gap:6px;margin-top:8px}.mini{flex:1;height:44px;border-radius:5px;background:#101c20;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px}
+.mini.dead{color:#fff;text-decoration:line-through}.note{font-size:12px;color:var(--soft);min-height:17px;margin-top:3px}
+.center{margin:16px 0;text-align:center}.center h2{font-size:23px;text-wrap:balance}.bar{height:5px;background:#101c20;border-radius:3px;margin:12px auto 0;max-width:420px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.mine{display:flex;justify-content:center;gap:12px;margin:10px 0}
+.card{width:132px;padding:0;border-radius:10px;overflow:hidden;background:var(--paper);color:#231a10;border:3px solid var(--paper);display:block;text-align:center}
+.card .art{height:112px;display:grid;place-items:center}.card svg{width:74px;height:74px}
+.card strong{display:block;font:700 17px Georgia,serif;padding-top:6px}.card small{display:block;font-size:12px;line-height:1.25;font-weight:400;padding:2px 6px 8px;min-height:42px}
+.card.dead{filter:grayscale(1);opacity:.45}.card.sel{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.acts button{text-align:left;padding:8px 12px}.acts small{display:block;font-weight:400;opacity:.8;font-size:13px}
+.resp{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.resp button{min-width:130px}
+.log{margin-top:18px;border-top:1px solid var(--line);padding-top:10px;max-height:210px;overflow:auto;font-size:14px;color:var(--soft)}.log div:first-child{color:var(--ink)}
+.list{list-style:none;padding:0;margin:0}.list li{padding:11px 2px;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--paper);color:#231a10;padding:10px 16px;border-radius:8px;max-width:90vw;z-index:9}#toast:empty{display:none}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:560px;width:calc(100% - 28px)}dialog::backdrop{background:#000a}dialog table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:480px){.foes{grid-template-columns:1fr 1fr}.acts{grid-template-columns:1fr 1fr}.foe{padding:7px 9px}.minis{margin-top:5px}.mini{height:28px;font-size:11px}.center{margin:10px 0}.mine{margin:6px 0}.card{width:112px}.card .art{height:62px}.card svg{width:46px;height:46px}.card strong{font-size:15px;padding:3px 0 4px}.card small{display:none}.acts button{padding:5px 10px}.acts small{font-size:12px}.center h2{font-size:20px}}
+</style></head><body><main id="app"></main><div id="toast" role="status"></div>
+<dialog id="rules"><h2>Como jogar</h2>
+<p>Você tem duas cartas escondidas. Perdeu as duas, está fora. Vence quem sobrar.</p>
+<p>Na sua vez, escolha uma ação. Pode dizer que tem qualquer personagem, mesmo sem ter. Se alguém duvidar e você tiver a carta, quem duvidou perde uma. Se não tiver, a perda é sua.</p>
+<table><tr><th>Ação</th><th>Efeito</th><th>Quem bloqueia</th></tr>
+<tr><td>Renda</td><td>Pega 1 moeda</td><td>Ninguém</td></tr><tr><td>Ajuda Externa</td><td>Pega 2 moedas</td><td>Duque</td></tr>
+<tr><td>Golpe de Estado</td><td>Paga 7: o alvo perde uma carta</td><td>Ninguém</td></tr><tr><td>Taxar (Duque)</td><td>Pega 3 moedas</td><td>Ninguém</td></tr>
+<tr><td>Assassinar (Assassino)</td><td>Paga 3: o alvo perde uma carta</td><td>Condessa</td></tr><tr><td>Extorquir (Capitão)</td><td>Toma 2 moedas do alvo</td><td>Capitão ou Embaixador</td></tr>
+<tr><td>Trocar (Embaixador)</td><td>Compra 2 cartas e devolve 2</td><td>Ninguém</td></tr></table>
+<p>Com 10 moedas ou mais, o Golpe de Estado é obrigatório. Com só dois jogadores, quem começa recebe 1 moeda em vez de 2.</p>
+<p>Se o tempo acabar, o jogo faz a jogada mais simples por você.</p>
+<form method="dialog"><button class="main">Fechar</button></form></dialog>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const R={
+'Duque':['#7a3f77','Taxa 3 moedas. Bloqueia Ajuda Externa.','<path d="M10 48 6 18l15 12L32 10l11 20 15-12-4 30z"/><path d="M10 52h44v5H10z"/>'],
+'Assassino':['#3c4350','Paga 3 e elimina uma carta.','<path d="M32 3l6 9v26H26V12z"/><path d="M16 38h32v6H16zM28 46h8v12h-8z"/>'],
+'Capitão':['#2b6a86','Toma 2 moedas. Bloqueia extorsão.','<path fill-rule="evenodd" d="M32 4a7 7 0 0 1 4 13v5h9v6h-9v24c8-1 13-6 14-12l-5 2 7-13 7 13-4-1c-1 11-11 19-23 19S10 52 9 41l-4 1 7-13 7 13-5-2c1 6 6 11 14 12V28h-9v-6h9v-5a7 7 0 0 1 4-13zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>'],
+'Embaixador':['#4b7a45','Troca cartas. Bloqueia extorsão.','<path fill-rule="evenodd" d="M14 6h36v40H14zM21 14v4h22v-4zm0 9v4h22v-4zm0 9v4h13v-4z"/><circle cx="43" cy="45" r="9"/><path d="M38 50l-3 12 8-4 8 4-3-12z"/>'],
+'Condessa':['#a93c3c','Bloqueia o assassinato.','<path d="M32 56 4 28C10 14 20 8 32 8s22 6 28 20z"/><path d="M32 52 14 24M32 52V16M32 52l18-28" stroke="#a93c3c" stroke-width="2.5" fill="none"/><circle cx="32" cy="57" r="4"/>']};
+const A={renda:['Renda','Pega 1 moeda'],ajuda:['Ajuda Externa','Pega 2 moedas'],taxar:['Taxar','Duque: pega 3 moedas'],extorquir:['Extorquir','Capitão: toma 2 moedas',0,1],trocar:['Trocar','Embaixador: troca cartas'],assassinar:['Assassinar','Assassino: paga 3',3,1],golpe:['Golpe de Estado','Paga 7, sem defesa',7,1]};
+const ROLE={taxar:'Duque',extorquir:'Capitão',trocar:'Embaixador',assassinar:'Assassino'},BLOCK={ajuda:['Duque'],assassinar:['Condessa'],extorquir:['Capitão','Embaixador']};
+let ws,S,end=0,aim=null,keep=[],lastSeq=-1,lost=false,tries=0,stop=false;
+const store={get(){try{return JSON.parse(localStorage.coup||'null')}catch{return null}},set(v){try{v?localStorage.coup=JSON.stringify(v):localStorage.removeItem('coup')}catch{}}};
+let name='';try{name=localStorage.coupNome||''}catch{}
+const link=(new URLSearchParams(location.search).get('sala')||'').toUpperCase().slice(0,5);
+const tx=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));else toast('Sem conexão. Tentando voltar…')};
+let tt;function toast(m){$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)}
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>{tries=0;lost=false;const s=store.get();if(s&&(!link||link===s.code))tx({t:'resume',code:s.code,token:s.token});else home()};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==='joined'){store.set({code:m.code,token:m.token});history.replaceState(null,'','?sala='+m.code)}
+    if(m.t==='gone'){store.set(null);S=null;home()}
+    if(m.t==='error')toast(m.msg);
+    if(m.t==='replaced'){stop=true;app.innerHTML='<div class="home"><h2>Jogo aberto em outra aba</h2><button class="main" data-do="reload">Jogar aqui</button></div>'}
+    if(m.t==='state'){const mine=g=>g&&g.waiting.includes(m.you);const was=S&&S.game&&S.game.seq===m.game?.seq&&mine(S.game);
+      S=m;end=m.left==null?0:Date.now()+m.left;if(m.game&&m.game.seq!==lastSeq){lastSeq=m.game.seq;aim=null;keep=[]}
+      if(mine(m.game)&&!was&&navigator.vibrate)try{navigator.vibrate(60)}catch{}
+      document.title=mine(m.game)?'● Sua vez | Coup':'Coup online';draw()}
+  };
+  ws.onclose=()=>{if(stop)return;lost=true;if(S)draw();else app.innerHTML='<div class="home"><h1 class="serif">Coup</h1><p>Conectando… Se o servidor estava parado, pode levar até um minuto.</p></div>';setTimeout(connect,Math.min(8000,800*2**tries++))};
+}
+function home(){app.innerHTML=`<div class="home"><h1 class="serif">Coup</h1><p style="margin:0">Blefe, tome moedas e seja a última pessoa com influência. De 2 a 6 jogadores.</p>
+<label>Seu nome<input id="nome" maxlength="14" autocomplete="nickname" value="${esc(name)}"></label>
+${link?`<button class="main" data-do="join">Entrar na sala ${esc(link)}</button><button data-do="create">Criar outra sala</button><input id="cod" type="hidden" value="${esc(link)}">`
+:`<button class="main" data-do="create">Criar sala</button><label>Ou entre com o código<div class="row"><span class="grow"><input id="cod" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="Ex.: K7M2P"></span><button data-do="join">Entrar</button></div></label>`}
+<button data-do="rules">Como jogar</button></div>`}
+const card=(role,o='')=>`<${o.includes('data-')?'button':'div'} class="card ${o.includes('DEAD')?'dead':''} ${o.includes('SEL')?'sel':''}" ${o.replace(/DEAD|SEL/g,'')}><span class="art" style="background:${R[role][0]}"><svg viewBox="0 0 64 64" fill="#f0e4ca" aria-hidden="true">${R[role][2]}</svg></span><strong>${role}</strong><small>${R[role][1]}</small></${o.includes('data-')?'button':'div'}>`;
+const top_=()=>`<header><h1>Coup</h1><button data-do="copy" title="Copiar link da sala">Convidar</button><button data-do="rules">Regras</button><button data-do="leave">Sair</button></header>${lost?'<p role="alert" style="color:var(--gold)">Conexão perdida. Tentando voltar…</p>':''}`;
+function draw(){
+  const g=S.game,host=S.host===S.you,on=S.members.filter(m=>m.on).length;
+  const startBtn=t=>host?`<button class="main" data-do="start" ${on<2?'disabled':''}>${t}</button>`:`<p class="soft">Esperando ${esc(S.members.find(m=>m.id===S.host)?.name||'')} começar a partida.</p>`;
+  if(!g){app.innerHTML=top_()+`<div class="home" style="margin-top:3vh"><h2>Sala ${S.code}</h2><p style="margin:0">Mande o link para seus amigos. A partida começa com 2 a 6 pessoas.</p><ul class="list">${S.members.map(m=>`<li>${esc(m.name)} <span class="soft">${m.id===S.host?'dono da sala':''}${m.id===S.you?' (você)':''}${m.on?'':' caiu'}</span></li>`).join('')}</ul>${startBtn('Começar partida')}</div>`;return}
+  const N=id=>esc(g.players.find(p=>p.id===id)?.name||''),me=g.players.find(p=>p.id===S.you),wait=g.waiting.includes(S.you),d=g.pend,P=g.phase;
+  let title='',body='';
+  const act=d?A[d.action][0]+(d.target?` contra ${d.target===S.you?'você':N(d.target)}`:''):'';
+  if(P==='over'){title=g.winner===S.you?'Você venceu!':N(g.winner)+' venceu!';body=`<div class="resp">${startBtn('Jogar de novo')}</div>`}
+  else if(P==='action'){title=wait?(aim?`${A[aim][0]}: escolha o alvo`:me.coins>=10?'Sua vez: você precisa dar o golpe':'Sua vez: escolha uma ação'):'Vez de '+N(g.turn);
+    if(wait)body=aim?`<div class="resp">${g.players.filter(p=>p.alive&&p.id!==S.you).map(p=>`<button class="danger" data-target="${p.id}">${esc(p.name)}</button>`).join('')}<button data-do="unaim">Voltar</button></div>`
+    :`<div class="acts">${Object.entries(A).map(([k,a])=>`<button data-act="${k}" ${me.coins<(a[2]||0)||(me.coins>=10&&k!=='golpe')?'disabled':''}>${a[0]}<small>${a[1]}</small></button>`).join('')}</div>`}
+  else if(P==='challenge'){title=`${d.actor===S.you?'Você diz':N(d.actor)+' diz'} ter ${ROLE[d.action]}: ${act}`;if(wait)body=`<div class="resp"><button class="danger" data-m='{"type":"challenge"}'>Duvidar</button><button data-m='{"type":"pass"}'>Deixar passar</button></div>`}
+  else if(P==='block'){title=`${d.actor===S.you?'Você':N(d.actor)}: ${act}`;if(wait)body=`<div class="resp">${BLOCK[d.action].map(r=>`<button class="main" data-m='{"type":"block","role":"${r}"}'>Bloquear com ${r}</button>`).join('')}<button data-m='{"type":"pass"}'>Deixar passar</button></div>`}
+  else if(P==='blockChallenge'){title=`${d.blocker===S.you?'Você bloqueia':N(d.blocker)+' bloqueia'} dizendo ter ${d.blockRole}`;if(wait)body=`<div class="resp"><button class="danger" data-m='{"type":"challenge"}'>Duvidar</button><button data-m='{"type":"pass"}'>Aceitar bloqueio</button></div>`}
+  else if(P==='lose')title=wait?'Escolha a carta que você vai perder':N(g.waiting[0])+' está escolhendo que carta perder';
+  else if(P==='exchange'){const n=me?me.cards.filter(c=>!c.dead).length:0;title=wait?`Fique com ${n} carta${n>1?'s':''}`:N(g.waiting[0])+' está trocando cartas';
+    if(wait)body=`<div class="mine" style="flex-wrap:wrap">${g.options.map((r,i)=>card(r,`data-keep="${i}" aria-pressed="${keep.includes(i)}"`+(keep.includes(i)?'SEL':''))).join('')}</div><div class="resp"><button class="main" data-do="keep" ${keep.length===n?'':'disabled'}>Confirmar</button></div>`}
+  const status=p=>!p.alive?'Fora do jogo':!S.members.some(m=>m.id===p.id&&m.on)?'Desconectado':P!=='over'&&g.waiting.includes(p.id)?(P==='action'?'Jogando…':'Decidindo…'):'';
+  const waitMsg=!wait&&P!=='over'&&P!=='action'&&me?.alive?`<p class="soft">Esperando ${g.waiting.map(N).join(', ')}</p>`:'';
+  const newbies=me?'':'<p class="soft">Você está assistindo e entra na próxima partida.</p>';
+  app.innerHTML=top_()+`<section class="foes">${g.players.filter(p=>p.id!==S.you).map(p=>`<div class="foe ${p.id===g.turn&&P!=='over'?'turn':''} ${p.alive?'':'out'}"><div class="row" style="flex-wrap:nowrap"><b>${esc(p.name)}</b><span class="coin" aria-label="${p.coins} moedas">${p.coins}</span></div><div class="minis">${p.cards.map(c=>c.role?`<span class="mini ${c.dead?'dead':''}" style="background:${R[c.role][0]}">${c.role}</span>`:'<span class="mini soft">Escondida</span>').join('')}</div><div class="note">${status(p)}</div></div>`).join('')}</section>
+<section class="center"><h2 aria-live="polite">${title}</h2>${end?'<div class="bar"><i id="bar"></i></div>':''}${waitMsg}${newbies}</section>
+${me&&!(P==='exchange'&&wait)?`<section style="margin-bottom:12px"><div class="row" style="justify-content:center"><b>${esc(me.name)}</b><span class="coin" aria-label="${me.coins} moedas">${me.coins}</span></div><div class="mine">${me.cards.map((c,i)=>card(c.role,c.dead?'DEAD':P==='lose'&&wait?`data-lose="${i}"SEL`:'')).join('')}</div></section>`:''}${body}
+<section class="log" tabindex="0" aria-label="Histórico">${[...g.log].reverse().map(l=>`<div>${esc(l)}</div>`).join('')}</section>`;tick();
+}
+function tick(){const b=$('#bar');if(b&&S)b.style.width=Math.max(0,Math.min(100,(end-Date.now())/S.total*100))+'%'}
+setInterval(tick,250);setInterval(()=>{if(ws&&ws.readyState===1)tx({t:'ping'})},25000);
+const mv=o=>tx({t:'move',seq:S.game.seq,...o});
+async function copy(){const u=location.origin+'/?sala='+S.code;try{await navigator.clipboard.writeText(u);toast('Link copiado')}catch{prompt('Copie o link da sala:',u)}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.act){if(A[d.act][3]){aim=d.act;draw()}else mv({action:d.act})}
+  else if(d.target)mv({action:aim,target:d.target});
+  else if(d.m)mv(JSON.parse(d.m));
+  else if(d.lose)mv({card:+d.lose});
+  else if(d.keep){const i=+d.keep,n=S.game.players.find(p=>p.id===S.you).cards.filter(c=>!c.dead).length;keep=keep.includes(i)?keep.filter(x=>x!==i):[...keep,i].slice(-n);draw()}
+  else switch(d.do){
+    case'create':case'join':name=$('#nome').value.trim();if(!name){toast('Escreva seu nome.');$('#nome').focus();return}try{localStorage.coupNome=name}catch{}tx({t:d.do,name,code:$('#cod').value.trim()});break;
+    case'start':tx({t:'start'});break;case'keep':mv({keep});break;case'unaim':aim=null;draw();break;case'copy':copy();break;
+    case'rules':$('#rules').showModal();break;case'reload':location.reload();break;
+    case'leave':if(!S.game||S.game.phase==='over'||confirm('Sair da partida? Você não poderá voltar para esta mão.')){history.replaceState(null,'','/');tx({t:'leave'})}break}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cod')$('[data-do=join]').click();if(e.key==='Enter'&&e.target.id==='nome')$('.home .main').click()});
+connect();
+</script></body></html>
